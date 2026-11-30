@@ -44,23 +44,28 @@
               widgets:
                 - label: { id: dimmer_title, align: LEFT_MID, width: 75%, long_mode: DOT, text: " ", text_font: roboto_md }
                 - label: { id: dimmer_value, align: RIGHT_MID, text: " ", text_font: roboto_md, text_opa: 70% }
-          - obj: # inset, so the slider's ends are easy to reach
+          # a panel behind the slider, as tall as the On/Off button and in its colour and corner
+          # rounding (the theme's 10); inset by half the knob, so the knob stays inside (a parent
+          # clips what overhangs it)
+          - obj:
               id: dimmer_slider_row
               width: 100%
               height: SIZE_CONTENT
-              bg_opa: TRANSP
+              bg_color: 0x3C3C3C
+              bg_opa: COVER
+              radius: 10
               border_width: 0
-              pad_left: ${3 * gap}
-              pad_right: ${3 * gap}
-              pad_top: ${gap}
-              pad_bottom: ${gap}
+              pad_left: ${button_height // 2}
+              pad_right: ${button_height // 2}
+              pad_top: ${button_height // 4}
+              pad_bottom: ${button_height // 4}
               scrollable: false
               clickable: false
               widgets:
                 - slider:
                     id: dimmer_slider
                     width: 100%
-                    height: ${gap + 8}
+                    height: ${button_height // 2} # a thick track, and a knob as tall as a button
                     min_value: 1 # 1%, never 0: off is the button below
                     max_value: 100
                     value: 100
@@ -70,7 +75,7 @@
                       bg_color: 0xFFD700
                     knob:
                       bg_color: 0xFFFFFF
-                      pad_all: ${gap}
+                      pad_all: ${button_height // 4}
                     on_value:
                       - lambda: lv_label_set_text(id(dimmer_value), (std::to_string((int) x) + "%").c_str());
                     on_release:
