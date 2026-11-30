@@ -11,16 +11,25 @@ globals:
 
 script:
   # Opens the pop-up for a light: its name, and the slider at its brightness (0-255 from
-  # Home Assistant; NAN when off, which starts the slider at 100%).
+  # Home Assistant; NAN when off, which starts the slider at 100%). An on/off light
+  # (dimmable false) gets no slider or percentage, just the toggle.
   - id: dimmer_open
     parameters:
       entity: std::string
       title: std::string
       brightness: float
+      dimmable: bool
     then:
       - lambda: |-
           id(dimmer_entity) = entity;
           lv_label_set_text(id(dimmer_title), title.c_str());
+          if (dimmable) {
+            lv_obj_remove_flag(id(dimmer_slider_row), LV_OBJ_FLAG_HIDDEN);
+            lv_obj_remove_flag(id(dimmer_value), LV_OBJ_FLAG_HIDDEN);
+          } else {
+            lv_obj_add_flag(id(dimmer_slider_row), LV_OBJ_FLAG_HIDDEN);
+            lv_obj_add_flag(id(dimmer_value), LV_OBJ_FLAG_HIDDEN);
+          }
           const int pct = std::isnan(brightness) || brightness <= 0
                               ? 100 : std::max(1, (int) lroundf(brightness * 100.0f / 255.0f));
           lv_slider_set_value(id(dimmer_slider), pct, LV_ANIM_OFF);

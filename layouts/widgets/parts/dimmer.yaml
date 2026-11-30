@@ -86,6 +86,7 @@
               entity: ${entity_id}
               title: ${text}
               brightness: !lambda 'return id(${uid}_widget_sensor).state ? id(${uid}_brightness).state : NAN;'
+              dimmable: true
         widgets:
           - obj:
               align: LEFT_MID

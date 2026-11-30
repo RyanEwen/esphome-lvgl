@@ -1,4 +1,5 @@
-# A light: tap toggles it. Also fits a light group with no page of its own.
+# An on/off light: tap toggles it; the chevron (like dimmer.yaml's) opens the pop-up with
+# just its On/Off toggle. Also fits a light group with no page of its own.
 #
 # vars:
 #   page:      the page it goes on (widgets/page.yaml)
@@ -21,7 +22,7 @@ lvgl:
             widgets:
               - button:
                   <<: !include
-                    file: parts/light.yaml
+                    file: parts/light_split.yaml
                     vars: { uid: "${uid}", entity_id: "${entity_id}", text: "${text}", width: "${width}", height: "${height}" }
 
 packages:

@@ -126,11 +126,12 @@ script:
                             now.is_valid() ? (time_t) now.timestamp : 0);
           ui::clear_clickable(id(ss_agenda));  // taps on an event go to the panel
 
+  # not over the Cameras page: you watch it without touching it
   - id: ss_show
     then:
       - if:
           condition:
-            lambda: return !id(screensaver)->is_showing();
+            lambda: return !id(screensaver)->is_showing() && !id(cameras)->is_showing();
           then:
             - lvgl.page.show: screensaver
 

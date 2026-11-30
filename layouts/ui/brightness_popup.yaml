@@ -1,6 +1,7 @@
 # The brightness pop-up: a dimmed backdrop with a card holding the light's name, its
 # brightness, a 1-100% slider and an On/Off toggle. Lives on top_layer (ui/base.yaml), so
-# it opens over any page; dimmable tiles open it from their chevron (brightness_popup.logic.yaml).
+# it opens over any page; light tiles open it from their chevron (brightness_popup.logic.yaml).
+# For an on/off light the brightness and slider are hidden: just the name and the toggle.
 # Tapping the backdrop closes it.
 
 # obj:
@@ -44,6 +45,7 @@
                 - label: { id: dimmer_title, align: LEFT_MID, width: 75%, long_mode: DOT, text: " ", text_font: roboto_md }
                 - label: { id: dimmer_value, align: RIGHT_MID, text: " ", text_font: roboto_md, text_opa: 70% }
           - obj: # inset, so the slider's ends are easy to reach
+              id: dimmer_slider_row
               width: 100%
               height: SIZE_CONTENT
               bg_opa: TRANSP
