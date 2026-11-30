@@ -75,6 +75,7 @@
                       bg_color: 0xFFD700
                     knob:
                       bg_color: 0xFFFFFF
+                      radius: 10 # the buttons' corners, as the panel behind it
                       pad_all: ${button_height // 4}
                     on_value:
                       - lambda: lv_label_set_text(id(dimmer_value), (std::to_string((int) x) + "%").c_str());
