@@ -78,6 +78,7 @@ lvgl:
       - !include { file: tabs.yaml, vars: { height: "${footer_height}", padding: "${nav_padding}" } }
       - obj: !include brightness_popup.yaml # the brightness pop-up, over every page
       - <<: !include { file: ../common/boot_screen.yaml }
+      - <<: !include { file: ../common/ota_screen.yaml } # firmware update progress, over everything
   pages:
     - id: splash # blank until on_boot goes home
       skip: true
@@ -86,4 +87,5 @@ lvgl:
 packages:
   header: !include { file: ../common/header.logic.yaml }
   boot_screen: !include { file: ../common/boot_screen.logic.yaml }
+  ota_screen: !include { file: ../common/ota_screen.logic.yaml }
   brightness_popup: !include brightness_popup.logic.yaml

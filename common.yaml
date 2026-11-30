@@ -18,6 +18,9 @@ web_server:
 ota:
   - platform: esphome
     encryption: # inherits the api key
+    # also turns on the OTA listener API that the layout's update screen uses
+    on_begin:
+      - logger.log: "Firmware update started"
 
 api:
   encryption:

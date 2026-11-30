@@ -1,6 +1,7 @@
 api:
   on_client_connected:
     - lvgl.widget.hide: boot_screen
+    - lambda: lv_anim_delete(id(boot_bar), nullptr); // stop the bar's animation
 
 image:
   - platform: file
@@ -9,3 +10,24 @@ image:
     resize: 200x200
     type: RGB565
     transparency: alpha_channel
+
+esphome:
+  on_boot:
+    - priority: -100 # after LVGL is set up
+      then:
+        - lambda: |-
+            // An indeterminate bar: a segment 30% wide sweeps across boot_bar and back until the
+            // boot screen goes (its range clamps the segment at the ends, so it grows and shrinks)
+            lv_anim_t a;
+            lv_anim_init(&a);
+            lv_anim_set_var(&a, id(boot_bar));
+            lv_anim_set_values(&a, -30, 100);
+            lv_anim_set_duration(&a, 1100);
+            lv_anim_set_playback_duration(&a, 1100);
+            lv_anim_set_repeat_count(&a, LV_ANIM_REPEAT_INFINITE);
+            lv_anim_set_path_cb(&a, lv_anim_path_ease_in_out);
+            lv_anim_set_exec_cb(&a, [](void *bar, int32_t v) {
+              lv_bar_set_start_value(static_cast<lv_obj_t *>(bar), v, LV_ANIM_OFF);
+              lv_bar_set_value(static_cast<lv_obj_t *>(bar), v + 30, LV_ANIM_OFF);
+            });
+            lv_anim_start(&a);

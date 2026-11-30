@@ -23,6 +23,11 @@ substitutions:
   # Calendars the Agenda may show, comma-separated; empty = every calendar in Home
   # Assistant. Each panel can switch them off individually (gear on the Agenda page).
   calendars: ""
+  # How far ahead the Agenda page looks, and at most how many events it lists (a long list
+  # is slow to build and to switch to). When the cap cuts it short, the list ends at the day
+  # of the last event shown.
+  agenda_days: "31"
+  agenda_max_events: "20"
   # Screensaver photos, off by default: "true" to fetch them from the photo-frame service
   # (tools/photo-frame: a folder of photos, or an Immich album) at photo_server, as
   # http://host[:port][/path]. Off, the screensaver shows the clock, weather and events on

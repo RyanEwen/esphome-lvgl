@@ -339,6 +339,22 @@ inline std::string visible_calendars(const HiddenCalendars &hidden) {
 static const uint32_t AGENDA_COLORS[] = {0x66BB6A, 0xE040FB, 0x42A5F5, 0xEF5350, 0xFFB300, 0x26C6DA};
 static const int AGENDA_COLOR_COUNT = sizeof(AGENDA_COLORS) / sizeof(AGENDA_COLORS[0]);
 static const uint32_t AGENDA_TODAY = 0x4FC3F7;
+// The Agenda page background (agenda.yaml). On that page the tinted fills are mixed with it
+// into opaque colours: they look the same, and drawing translucent fills was about half the
+// cost of a scroll frame (ESP32-P4, 2026-11-30). The screensaver's copy stays translucent over
+// its photos.
+static const uint32_t AGENDA_PAGE_BG = 0x1C1C1C;
+
+// A tint of `color` at `opa`: mixed into AGENDA_PAGE_BG when `opaque`, else translucent.
+inline void agenda_tint(lv_obj_t *o, uint32_t color, lv_opa_t opa, bool opaque) {
+  if (opaque) {
+    lv_obj_set_style_bg_color(o, lv_color_mix(lv_color_hex(color), lv_color_hex(AGENDA_PAGE_BG), opa), 0);
+    lv_obj_set_style_bg_opa(o, LV_OPA_COVER, 0);
+  } else {
+    lv_obj_set_style_bg_color(o, lv_color_hex(color), 0);
+    lv_obj_set_style_bg_opa(o, opa, 0);
+  }
+}
 
 // A bare container: no theme background, border, padding or scrolling.
 inline lv_obj_t *agenda_box(lv_obj_t *parent) {
@@ -393,13 +409,12 @@ inline std::string agenda_times(const std::string &range) {
 
 // One event: tinted box, accent bar, title, then clock + time range + countdown.
 inline void agenda_event(lv_obj_t *col, int day, int cal, const std::string &range,
-                         const std::string &title, const AgendaFonts &f) {
+                         const std::string &title, const AgendaFonts &f, bool opaque) {
   const uint32_t color = AGENDA_COLORS[(cal < 0 ? 0 : cal) % AGENDA_COLOR_COUNT];
   lv_obj_t *box = agenda_column(col, 2);
   lv_obj_set_width(box, lv_pct(100));
   lv_obj_set_height(box, LV_SIZE_CONTENT);
-  lv_obj_set_style_bg_color(box, lv_color_hex(color), 0);
-  lv_obj_set_style_bg_opa(box, LV_OPA_20, 0);
+  agenda_tint(box, color, LV_OPA_20, opaque);
   lv_obj_set_style_radius(box, 6, 0);
   lv_obj_set_style_pad_top(box, 9, 0);
   lv_obj_set_style_pad_bottom(box, 9, 0);
@@ -470,8 +485,7 @@ inline void render_agenda(lv_obj_t *list, const std::string &text, const AgendaF
     if (!week.empty() && p[5] != week) {  // week separator
       lv_obj_t *sep = agenda_box(list);
       lv_obj_set_size(sep, lv_pct(100), 1);
-      lv_obj_set_style_bg_color(sep, lv_color_hex(AGENDA_TODAY), 0);
-      lv_obj_set_style_bg_opa(sep, LV_OPA_40, 0);
+      agenda_tint(sep, AGENDA_TODAY, LV_OPA_40, !compact);
     }
     week = p[5];
     lv_obj_t *row = agenda_box(list);
@@ -537,7 +551,7 @@ inline void render_agenda(lv_obj_t *list, const std::string &text, const AgendaF
       std::string title = p[5];
       for (size_t i = 6; i < p.size(); i++)
         title += "|" + p[i];
-      agenda_event(events, atoi(p[1].c_str()), atoi(p[2].c_str()), p[3], title, f);
+      agenda_event(events, atoi(p[1].c_str()), atoi(p[2].c_str()), p[3], title, f, !compact);
       day_has_events = true;
       shown++;
     }

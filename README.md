@@ -27,8 +27,8 @@ Home Assistant. No browser, no dashboard server.
   script buttons.
 * **Weather**: now, and six days with range bars on a shared scale, like Home Assistant's
   forecast card.
-* **Agenda**: the next month from your Home Assistant calendars, grouped by day; each panel
-  can hide calendars.
+* **Agenda**: the next month from your Home Assistant calendars (up to 20 events), grouped
+  by day; each panel can hide calendars.
 * **Cameras**: two live feeds from go2rtc, tap for fullscreen.
 * **3D printers** (Bambu Lab): progress, time left and the AMS trays' colours, from the
   [ha-bambulab](https://github.com/greghesp/ha-bambulab) or [printstream](https://printstream.app)
@@ -136,6 +136,23 @@ Run from the repo root with Python 3 and `esphome`:
 * **`tools/photo-frame/`** is the screensaver's photo service (a folder of photos, or Immich), as a container.
 
 ## Changelog
+
+### 2026-11-30
+* Faster panels. The P4 Guition draws LVGL into a 1/8-screen buffer in internal RAM
+  (`buffer_size: 12%`) instead of a whole-screen one in PSRAM: full redraws ~3.7x faster.
+  The Suntons rotate LVGL's canvas in 32x32 tiles (`devices/rgb_rotated_flush.yaml`,
+  included by their boards), ~10% faster with the same output. Touch is read every 20 ms
+  on both Guitions (was 100 ms on the P4, 50 ms on the 3.5").
+* Agenda: at most `agenda_max_events` events (default 20) over `agenda_days` days
+  (default 31); when the cap cuts the list short, it ends at the last event's day. Its
+  tinted event boxes are drawn opaque on the page (half the cost of a scroll frame on the
+  P4), and opening the page reuses a list under a minute old instead of refetching it.
+* A firmware update shows its progress on the panel (`layouts/common/ota_screen.yaml`),
+  waking the screen if it is asleep. `common.yaml`'s `ota:` gains an `on_begin` log line,
+  which also turns on the listener the screen uses.
+* The boot screen's spinner is now a thin sliding bar under the logo.
+* Every light tile is split: an on/off light's chevron opens the pop-up with just its
+  toggle (`parts/light_split.yaml`). The screensaver no longer covers the Cameras page.
 
 ### 2026-11-21
 * New panel layout, `layouts/ui`, for the 5" and 4.3" Suntons and both Guitions: room

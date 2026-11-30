@@ -1,0 +1,68 @@
+# Shows the firmware update screen (ota_screen.yaml) while an OTA update is written.
+#
+# An update keeps the main loop busy, so each change is drawn straight away (lv_refr_now)
+# rather than at the next LVGL refresh. A sleeping panel is woken for it: LVGL resumed and
+# the backlight turned on (low) if it was off.
+#
+# The listener API exists only when an ota: block has a trigger (common.yaml has an on_begin
+# for this); builds without OTA (the desktop SDL ones) leave this out.
+
+esphome:
+  on_boot:
+    - priority: -100 # after LVGL is set up
+      then:
+        - lambda: |-
+            #ifdef USE_OTA_STATE_LISTENER
+            struct OtaScreen : ota::OTAGlobalStateListener {
+              int shown_pct = -1;
+              uint32_t last_ms = 0;
+              void draw() { lv_refr_now(nullptr); }
+              void on_ota_global_state(ota::OTAState state, float progress, uint8_t error,
+                                       ota::OTAComponent *) override {
+                switch (state) {
+                  case ota::OTA_STARTED: {
+                    id(main_lvgl)->set_paused(false, false);
+                    if (!id(backlight).remote_values.is_on()) {
+                      auto call = id(backlight).turn_on();
+                      call.set_brightness(0.3f);
+                      call.perform();
+                    }
+                    lv_label_set_text(id(ota_title), "Updating firmware");
+                    lv_bar_set_value(id(ota_bar), 0, LV_ANIM_OFF);
+                    lv_label_set_text(id(ota_percent), "0%");
+                    lv_obj_remove_flag(id(ota_screen), LV_OBJ_FLAG_HIDDEN);
+                    lv_obj_move_foreground(id(ota_screen));
+                    this->shown_pct = 0;
+                    this->last_ms = millis();
+                    this->draw();
+                    break;
+                  }
+                  case ota::OTA_IN_PROGRESS: {
+                    const int pct = (int) progress;
+                    // at most twice a second: a redraw costs up to ~170 ms on the Suntons
+                    if (pct == this->shown_pct || millis() - this->last_ms < 500)
+                      return;
+                    this->shown_pct = pct;
+                    this->last_ms = millis();
+                    lv_bar_set_value(id(ota_bar), pct, LV_ANIM_OFF);
+                    lv_label_set_text_fmt(id(ota_percent), "%d%%", pct);
+                    this->draw();
+                    break;
+                  }
+                  case ota::OTA_COMPLETED:
+                    lv_bar_set_value(id(ota_bar), 100, LV_ANIM_OFF);
+                    lv_label_set_text(id(ota_title), "Restarting...");
+                    lv_label_set_text(id(ota_percent), "100%");
+                    this->draw();
+                    break;
+                  case ota::OTA_ABORT:
+                  case ota::OTA_ERROR:
+                    lv_obj_add_flag(id(ota_screen), LV_OBJ_FLAG_HIDDEN);
+                    this->draw();
+                    break;
+                }
+              }
+            };
+            static OtaScreen listener;
+            ota::get_global_ota_callback()->add_global_state_listener(&listener);
+            #endif

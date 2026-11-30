@@ -18,7 +18,13 @@ lvgl:
             id: page_title
             text: Agenda
         - script.execute: { id: tab_select, page: agenda }
-        - script.execute: agenda_fetch
+        # refetch only when the list is over a minute old: rebuilding it is the slow part of
+        # opening this page, and the 5-minute interval below keeps it current anyway
+        - if:
+            condition:
+              lambda: return id(agenda_fetched_at) == 0 || millis() - id(agenda_fetched_at) > 60000;
+            then:
+              - script.execute: agenda_fetch
       widgets:
         - obj:
             id: agenda_list
@@ -59,6 +65,9 @@ packages:
   agenda_access: !include { file: ../home_page.yaml, vars: { page: agenda, label: "Agenda" } }
 
 globals:
+  - id: agenda_fetched_at # millis() of the last reply (0 = none yet)
+    type: uint32_t
+    initial_value: "0"
   # Calendars switched off on this panel, as fnv1 hashes of their entity ids (0 = free
   # slot). Hashes rather than names so the set fits a fixed-size restorable global.
   - id: agenda_hidden
@@ -72,7 +81,7 @@ interval:
       - script.execute: agenda_fetch
 
 script:
-  # calendar.get_events for the next 31 days. The reply (format in ui/ui.h)
+  # calendar.get_events for the next ${agenda_days} days, at most ${agenda_max_events} events. The reply (format in ui/ui.h)
   # lists every eligible calendar (C lines, sorted by name), each day (D) and each event (E).
   # Events that started before today show today.
   - id: agenda_fetch
@@ -103,7 +112,7 @@ script:
                              ((('${calendars}'.split(',') | map('trim') | select | list)
                                or (states.calendar | rejectattr('state', 'in', ['unavailable', 'unknown']) | map(attribute='entity_id') | list)) | join(',')) }}
                         start_date_time: "{{ now().replace(hour=0, minute=0, second=0, microsecond=0).isoformat() }}"
-                        end_date_time: "{{ (now().replace(hour=0, minute=0, second=0, microsecond=0) + timedelta(days=31)).isoformat() }}"
+                        end_date_time: "{{ (now().replace(hour=0, minute=0, second=0, microsecond=0) + timedelta(days=${agenda_days})).isoformat() }}"
                       capture_response: true
                       response_template: |-  # literal block: the line breaks are part of the output
                         {%- set listed = '${calendars}'.split(',') | map('trim') | select | list -%}
@@ -134,8 +143,10 @@ script:
                             {%- set ns.ev = ns.ev + [{'k': key, 'd': off, 'l': 'E|' ~ off ~ '|' ~ cals.index(s) ~ '|' ~ rng ~ '|' ~ endts ~ '|' ~ title}] -%}
                           {%- endfor -%}
                         {%- endfor -%}
-                        {%- set evs = (ns.ev | sort(attribute='k'))[:40] -%}
-                        {%- for i in range(31) -%}
+                        {%- set evs = (ns.ev | sort(attribute='k'))[:${agenda_max_events}] -%}
+                        {#- cut short by the cap: end at the last event's day, not with empty days after it -#}
+                        {%- set ndays = (evs[-1].d + 1) if (ns.ev | length) > (evs | length) else ${agenda_days} -%}
+                        {%- for i in range(ndays) -%}
                         {%- set d = today + timedelta(days=i) -%}
                         D|{{ i }}|{{ d.strftime('%a') | upper }}|{{ d.day }}|{{ d.strftime('%b') | upper }}|{{ (d - timedelta(days=(d.weekday() + 1) % 7)).strftime('%Y%m%d') }}
                         {% for e in evs if e.d == i %}{{ e.l }}
@@ -152,6 +163,7 @@ script:
                             ui::clock_24h() = id(clock_24h).state;
                             ui::render_agenda(id(agenda_list), txt, ui::agenda_fonts());
                             ui::agenda_text() = txt;
+                            id(agenda_fetched_at) = millis();
                             if (ui::agenda_updated())
                               ui::agenda_updated()();
                       on_error:

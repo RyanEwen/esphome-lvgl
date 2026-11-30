@@ -11,7 +11,8 @@
 | Desktop preview (SDL) | 480x800 / 320x480 | `boards/sdl-480x800.yaml`, `sdl-320x480.yaml` | `sdl-example.yaml`, `sdl-320-example.yaml` |
 
 The Suntons' panels are landscape; LVGL rotates its portrait canvas onto them in software,
-which costs some redraw speed (a full redraw is ~200 ms on the 5"). The Guitions are portrait
+which costs some redraw speed (a full redraw is ~170 ms on the 4.3"; the rotation runs in
+tiles, devices/rgb_rotated_flush.yaml). The Guitions are portrait
 natively. The 4.3" Guition decodes camera video in hardware and has the speed for voice.
 
 **Deprecated** (too slow, or too little memory, for the panel layout): the Sunton 2.8"

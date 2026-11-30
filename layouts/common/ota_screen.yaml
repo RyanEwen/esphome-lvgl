@@ -1,0 +1,41 @@
+# The firmware update screen: over everything while an OTA update is written, with its
+# progress. Shown and updated by ota_screen.logic.yaml. Part of the top layer (ui/base.yaml).
+# widgets:
+  - obj:
+      id: ota_screen
+      hidden: true
+      x: 0
+      y: 0
+      width: 100%
+      height: 100%
+      bg_color: 0x1E2330 # as the boot screen
+      bg_opa: COVER
+      radius: 0
+      pad_all: 0
+      border_width: 0
+      widgets:
+        - label:
+            id: ota_title
+            align: CENTER
+            y: -50
+            text: "Updating firmware"
+            text_color: 0xFFFFFF
+        - bar:
+            id: ota_bar
+            align: CENTER
+            width: 70%
+            height: 14
+            min_value: 0
+            max_value: 100
+            value: 0
+            bg_color: 0x3C4250
+            bg_opa: COVER
+            indicator:
+              bg_color: 0x18bcf2
+              bg_opa: COVER
+        - label:
+            id: ota_percent
+            align: CENTER
+            y: 40
+            text: "0%"
+            text_color: 0xB0B6C3

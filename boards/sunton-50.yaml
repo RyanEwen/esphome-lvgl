@@ -4,5 +4,6 @@
 
 packages:
   device: !include ../devices/ESP32-8048S050.yaml
+  rotated_flush: !include ../devices/rgb_rotated_flush.yaml # faster LVGL flush (tiled rotation)
   size: !include ../layouts/ui/sizes/480x800.yaml
   cameras: !include ../layouts/ui/pages/cameras.yaml

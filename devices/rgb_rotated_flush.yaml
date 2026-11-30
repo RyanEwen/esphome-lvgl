@@ -1,0 +1,65 @@
+# Faster LVGL flush for the Sunton RGB panels (mipi_rgb, 800x480 native, LVGL rotated 90°).
+#
+# ESPHome's LVGL rotates each flushed area into a second PSRAM buffer pixel by pixel down
+# the columns (a cache-hostile access pattern), then the panel driver copies it into its
+# framebuffer. This flush does the same two steps, but rotates in 32x32 tiles. The rotation
+# still goes to a hidden buffer first: rotating straight into the framebuffer was faster
+# again, but the panel scanned out half-written frames (visible tearing while scrolling).
+#
+# Anything else (another rotation, the driver's own draw buffer in use, an area off the
+# panel, no memory for the scratch buffer) goes through the stock flush. Included by
+# boards/sunton-43.yaml and boards/sunton-50.yaml.
+
+esphome:
+  on_boot:
+    - priority: -100 # after LVGL and the display are set up
+      then:
+        - lambda: |-
+            lv_display_set_flush_cb(lv_display_get_default(), [](lv_display_t *d, const lv_area_t *a, uint8_t *p) {
+              // fb_ and buffer_ are protected in MipiRgb
+              struct Peek : mipi_rgb::MipiRgb {
+                static uint16_t *fb(mipi_rgb::MipiRgb *m) { return static_cast<Peek *>(m)->fb_; }
+                static uint16_t *buf(mipi_rgb::MipiRgb *m) { return static_cast<Peek *>(m)->buffer_; }
+              };
+              auto *lv = id(main_lvgl);
+              if (lv->is_paused()) {  // as the stock flush: nothing drawn while paused
+                lv_display_flush_ready(d);
+                return;
+              }
+              auto *disp = id(main_display);
+              uint16_t *fb = Peek::fb(disp);
+              const int nw = disp->get_width_internal(), nh = disp->get_height_internal();
+              static uint16_t *scratch = nullptr;  // the rotated area, before it goes on screen
+              if (scratch == nullptr && fb != nullptr)
+                scratch = static_cast<uint16_t *>(heap_caps_malloc((size_t) nw * nh * 2, MALLOC_CAP_SPIRAM));
+              if (fb == nullptr || scratch == nullptr || Peek::buf(disp) != nullptr ||
+                  lv->get_rotation() != display::DISPLAY_ROTATION_90_DEGREES ||
+                  a->x1 < 0 || a->y1 < 0 || a->x2 >= nh || a->y2 >= nw) {
+                lvgl::LvglComponent::static_flush_cb(d, a, p);
+                return;
+              }
+              // LVGL's portrait area (w x h) -> native landscape (h x w): source row r, column c
+              // lands at native row x1 + c, column nw - 1 - (y1 + r).
+              const int T = 32;
+              const int w = lv_area_get_width(a), h = lv_area_get_height(a);
+              const auto *src = reinterpret_cast<const uint16_t *>(p);
+              for (int c0 = 0; c0 < w; c0 += T) {
+                const int c1 = std::min(w, c0 + T);
+                for (int r0 = 0; r0 < h; r0 += T) {
+                  const int r1 = std::min(h, r0 + T);
+                  for (int c = c0; c < c1; c++) {
+                    uint16_t *dst = scratch + (size_t) c * h + (h - 1 - r0);
+                    const uint16_t *s = src + (size_t) r0 * w + c;
+                    for (int r = r0; r < r1; r++) {
+                      *dst-- = *s;
+                      s += w;
+                    }
+                  }
+                }
+              }
+              // then onto the screen in one quick pass, top row first, as the stock flush does
+              const int x0 = nw - a->y1 - h;
+              for (int c = 0; c < w; c++)
+                memcpy(fb + (size_t) (a->x1 + c) * nw + x0, scratch + (size_t) c * h, (size_t) h * 2);
+              lv_display_flush_ready(d);
+            });

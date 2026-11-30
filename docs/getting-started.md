@@ -149,6 +149,8 @@ every panel shares them:
 substitutions:
   weather_entity: weather.forecast_home       # Weather page and screensaver
   calendars: ""                               # empty = every calendar (each panel can hide some)
+  agenda_days: "31"                           # how far ahead the Agenda looks
+  agenda_max_events: "20"                     # and at most how many events it lists
   screensaver_photos: "true"                  # photos on the screensaver (off by default)
   photo_server: http://192.168.1.10:8000      # where the photo-frame service runs
   go2rtc: http://192.168.1.10:1984            # the Cameras page

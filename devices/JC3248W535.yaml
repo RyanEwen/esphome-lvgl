@@ -56,6 +56,9 @@ display:
 touchscreen:
   - id: main_touchscreen
     platform: axs15231
+    # LVGL tracks drags and scroll momentum from these samples: 20ms (50 Hz) rather than the
+    # 50ms default, as on the P4 (devices/JC4880P443C.yaml).
+    update_interval: 20ms
     # on_touch:
     #   - lambda: |-
     #         ESP_LOGI("cal", "x=%d, y=%d, x_raw=%d, y_raw=%0d",

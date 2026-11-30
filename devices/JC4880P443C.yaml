@@ -56,7 +56,9 @@ touchscreen:
     platform: gt911
     i2c_id: i2c_bus
     reset_pin: GPIO3
-    update_interval: 100ms
+    # LVGL tracks drags and scroll momentum from these samples: at 100ms (10 Hz) taps and
+    # scrolling felt slower than the S3 panels (50ms default). 20ms is 50 Hz.
+    update_interval: 20ms
     # on_touch:
     #   - lambda: |-
     #         ESP_LOGI("cal", "x=%d, y=%d, x_raw=%d, y_raw=%0d",
@@ -116,3 +118,9 @@ media_player:
       speaker: spk_announcement
     media_pipeline:
       speaker: spk_media
+
+lvgl:
+  # A 1/8-screen draw buffer, which fits in internal RAM. The default (whole screen, 750 KB)
+  # has to go in PSRAM, and LVGL drew ~4x slower there: a full redraw of the Rooms page took
+  # 90 ms (11 fps) vs 24 ms (41 fps), Kitchen 53 vs 13 ms (measured 2026-11-30).
+  buffer_size: 12%
