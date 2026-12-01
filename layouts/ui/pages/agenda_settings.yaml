@@ -15,7 +15,10 @@ lvgl:
             text: Agenda calendars
         - script.execute: { id: tab_select, page: agenda }
         - lambda: |-
-            ui::render_agenda_settings(id(agenda_settings_list), &id(agenda_hidden), []() {},
+            // a switch changed: mark the agenda stale so Done refetches it (the agenda page
+            // otherwise reuses a reply under a minute old)
+            ui::render_agenda_settings(id(agenda_settings_list), &id(agenda_hidden),
+                                         []() { id(agenda_fetched_at) = 0; },
                                          id(agenda_settings_done));
             if (ui::agenda_calendars().empty())
               id(agenda_fetch).execute();  // the list comes with the first agenda reply
