@@ -2,10 +2,10 @@
 # connection details. Opened by holding the clock in the title bar (not a tab).
 # Part of the panel layout (layouts/ui/pages.yaml).
 #
-# Auto-dim: when every light in the chosen room is off or at its lowest (1%), the display
-# drops to "Dimmed brightness", whatever is on screen, until a light there comes up. A room's state
-# comes from its Home Assistant light group, whose brightness is the average of the
-# lights that are on, so "at most ~1%" means every light that's on is at 1%.
+# Auto-dim: when every light in the chosen room is off, the display drops to "Dimmed
+# brightness", whatever is on screen, until a light there comes on. A room's state comes
+# from its Home Assistant light group (on while any light in it is). Brightness isn't used:
+# the group averages only lights that report one, so on/off lights would be missed.
 #
 # The settings are also Home Assistant entities (Display brightness, Auto-dim room,
 # Dimmed brightness), kept on the panel across reboots.
@@ -277,7 +277,7 @@ lvgl:
                     - label: { text: Auto-dim, text_font: roboto_sm, text_opa: 60% }
                     - label:
                         width: 100%
-                        text: Dim the display while this room's lights are all off or at 1%.
+                        text: Dim the display while this room's lights are all off.
                         text_font: text_detail
                         text_opa: 70%
                     - dropdown:

@@ -50,7 +50,7 @@ open, default `rooms`) and `scroll: "true"` for a page whose widgets may not fit
 
 A room widget works best on a [light group](https://www.home-assistant.io/integrations/group/)
 helper: the group is on while any light in it is, and its brightness is the average of the
-lights that are on (which is also what auto-dim reads).
+lights that are on. Auto-dim reads only whether the group is on.
 
 ## Media
 

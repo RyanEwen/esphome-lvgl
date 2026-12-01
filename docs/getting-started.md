@@ -129,7 +129,7 @@ dropdown in Settings and a select in Home Assistant.
 ### Auto-dim rooms
 
 Settings can tie a panel's brightness to a room: the display dims while that room's lights
-are all off or at 1%. Each room it can follow is one line in `private/pages.yaml`, with a
+are all off. Each room it can follow is one line in `private/pages.yaml`, with a
 light or a light group covering the room:
 
 ```yaml

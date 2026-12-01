@@ -37,7 +37,7 @@ Home Assistant. No browser, no dashboard server.
   over your photos (a folder, or an Immich album) or a still image. Tap the weather or
   events to go there.
 * **Settings**: press and hold the clock (top right) to open it. Home page, brightness,
-  auto-dim (dims the display while a room's lights are off or at 1%) and the panel's
+  auto-dim (dims the display while a room's lights are all off) and the panel's
   network details.
 * **Voice** on the board with a microphone: say "Okay Nabu". Needs an Assist pipeline in
   Home Assistant; see [Voice](docs/getting-started.md#voice).
