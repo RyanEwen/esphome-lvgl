@@ -108,8 +108,18 @@ struct ForecastRow {
   lv_obj_t *row, *day, *icon, *drop, *rain, *lo, *track, *fill, *hi;
 };
 
-// Colour for a temperature in °C, interpolated between stops (cold blue -> warm red).
+// True when the weather entity reports Fahrenheit (its temperature_unit attribute); the
+// colour scale below is in °C, so Fahrenheit temperatures are converted before use.
+inline bool &temperature_fahrenheit() {
+  static bool f = false;
+  return f;
+}
+
+// Colour for a temperature in the weather entity's unit, interpolated between °C stops
+// (cold blue -> warm red).
 inline lv_color_t temperature_color(float t) {
+  if (temperature_fahrenheit())
+    t = (t - 32.0f) * 5.0f / 9.0f;
   static const float temps[] = {-15, 0, 10, 18, 26, 34};
   static const uint32_t colors[] = {0x3F51B5, 0x42A5F5, 0x26A69A, 0xFFCA28, 0xFF7043, 0xE53935};
   const int n = sizeof(temps) / sizeof(temps[0]);

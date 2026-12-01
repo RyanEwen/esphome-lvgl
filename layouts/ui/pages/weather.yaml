@@ -275,6 +275,18 @@ packages:
   weather_access: !include { file: ../home_page.yaml, vars: { page: weather, label: "Weather" } }
 
 text_sensor:
+  # °C or °F: the bar colours are calibrated in °C, so Fahrenheit is converted for them
+  - platform: homeassistant
+    id: wx_temperature_unit
+    entity_id: ${weather_entity}
+    attribute: temperature_unit
+    on_value:
+      - lambda: |-
+          const bool f = x.find('F') != std::string::npos;
+          if (f == ui::temperature_fahrenheit())
+            return;
+          ui::temperature_fahrenheit() = f;
+          id(weather_fetch).execute();  // recolour the bars
   - platform: homeassistant
     id: wx_condition
     entity_id: ${weather_entity}
