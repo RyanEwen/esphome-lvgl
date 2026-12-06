@@ -30,7 +30,7 @@ esphome:
                     lv_label_set_text(id(ota_title), "Updating firmware");
                     lv_bar_set_value(id(ota_bar), 0, LV_ANIM_OFF);
                     lv_label_set_text(id(ota_percent), "0%");
-                    lv_obj_remove_flag(id(ota_screen), LV_OBJ_FLAG_HIDDEN);
+                    lv_obj_set_hidden(id(ota_screen), false);
                     lv_obj_move_foreground(id(ota_screen));
                     this->shown_pct = 0;
                     this->last_ms = millis();
@@ -57,7 +57,7 @@ esphome:
                     break;
                   case ota::OTA_ABORT:
                   case ota::OTA_ERROR:
-                    lv_obj_add_flag(id(ota_screen), LV_OBJ_FLAG_HIDDEN);
+                    lv_obj_set_hidden(id(ota_screen), true);
                     this->draw();
                     break;
                 }

@@ -39,8 +39,8 @@ mjpeg_stream:
     release_when_stopped: true # the memory goes to the screensaver photos while off this page
     on_first_frame:
       - lambda: |-
-          lv_obj_add_flag(id(cam_top_loading), LV_OBJ_FLAG_HIDDEN);
-          lv_obj_add_flag(id(cam_full_overlay), LV_OBJ_FLAG_HIDDEN);
+          lv_obj_set_hidden(id(cam_top_loading), true);
+          lv_obj_set_hidden(id(cam_full_overlay), true);
           lv_refr_now(nullptr);  // repaint now, before this frame is drawn over it
   - id: feed_bottom
     display_id: main_display
@@ -55,7 +55,7 @@ mjpeg_stream:
     release_when_stopped: true # the memory goes to the screensaver photos while off this page
     on_first_frame:
       - lambda: |-
-          lv_obj_add_flag(id(cam_bottom_loading), LV_OBJ_FLAG_HIDDEN);
+          lv_obj_set_hidden(id(cam_bottom_loading), true);
           lv_refr_now(nullptr);
 
 # Which camera each slot shows, also settable from Home Assistant. Option order must match
@@ -134,7 +134,7 @@ script:
     mode: queued
     then:
       - lambda: |-
-          auto show = [](lv_obj_t *o) { if (o != nullptr) lv_obj_remove_flag(o, LV_OBJ_FLAG_HIDDEN); };
+          auto show = [](lv_obj_t *o) { if (o != nullptr) lv_obj_set_hidden(o, false); };
           const int fs = id(cam_full_slot);
           if (fs < 0)
             show(slot == 0 ? id(cam_top_loading) : id(cam_bottom_loading));

@@ -155,7 +155,7 @@ esphome:
         # than the digits)
         - lambda: |-
             lv_obj_t *clock_row = lv_obj_get_parent(id(nav_clock));
-            lv_obj_add_flag(clock_row, LV_OBJ_FLAG_CLICKABLE);
+            lv_obj_set_clickable(clock_row, true);
             lv_obj_set_ext_click_area(clock_row, 12);
             lv_obj_add_event_cb(clock_row, [](lv_event_t *) { id(settings_open).execute(); },
                                 LV_EVENT_LONG_PRESSED, nullptr);

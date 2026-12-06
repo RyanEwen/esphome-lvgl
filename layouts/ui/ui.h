@@ -160,7 +160,7 @@ inline void place_now_marker(lv_obj_t *marker, lv_obj_t *track, lv_obj_t *fill, 
     return;
   const ForecastScale &sc = forecast_scale();
   if (std::isnan(now_temp) || std::isnan(sc.min_t)) {
-    lv_obj_add_flag(marker, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_set_hidden(marker, true);
     return;
   }
   // settle the layout first: text set just before (the temperatures beside the bar) can
@@ -175,14 +175,14 @@ inline void place_now_marker(lv_obj_t *marker, lv_obj_t *track, lv_obj_t *fill, 
   const int32_t lo = fx + track_h / 2, hi = std::max(lo, fx + fw - track_h / 2);
   const int32_t cx = std::max(lo, std::min(hi, (int32_t) lroundf(f * track_w)));
   lv_obj_align_to(marker, track, LV_ALIGN_LEFT_MID, cx - size / 2, 0);
-  lv_obj_remove_flag(marker, LV_OBJ_FLAG_HIDDEN);
+  lv_obj_set_hidden(marker, false);
 }
 
 // Draws a day's lo..hi range as the coloured fill inside its track, on the shared scale.
 inline void set_range_fill(lv_obj_t *track, lv_obj_t *fill, float lo, float hi) {
   const ForecastScale &sc = forecast_scale();
   if (std::isnan(lo) || std::isnan(sc.min_t)) {
-    lv_obj_add_flag(fill, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_set_hidden(fill, true);
     return;
   }
   const int32_t track_w = lv_obj_get_style_width(track, LV_PART_MAIN);
@@ -198,7 +198,7 @@ inline void set_range_fill(lv_obj_t *track, lv_obj_t *fill, float lo, float hi) 
   lv_obj_set_style_bg_color(fill, temperature_color(lo), LV_PART_MAIN);
   lv_obj_set_style_bg_grad_color(fill, temperature_color(hi), LV_PART_MAIN);
   lv_obj_set_style_bg_opa(fill, LV_OPA_COVER, LV_PART_MAIN);
-  lv_obj_remove_flag(fill, LV_OBJ_FLAG_HIDDEN);
+  lv_obj_set_hidden(fill, false);
 }
 
 // Called after each forecast (set by the screensaver to redraw its Today row).
@@ -248,9 +248,9 @@ inline void render_forecast(const std::string &text, ForecastRow *rows, int coun
     const bool wet = !p[4].empty() && p[4] != "0";
     lv_label_set_text(r.rain, wet ? (p[4] + "%").c_str() : "");
     if (wet)
-      lv_obj_remove_flag(r.drop, LV_OBJ_FLAG_HIDDEN);
+      lv_obj_set_hidden(r.drop, false);
     else
-      lv_obj_add_flag(r.drop, LV_OBJ_FLAG_HIDDEN);
+      lv_obj_set_hidden(r.drop, true);
     lv_label_set_text(r.lo, std::isnan(d.lo) ? "--" : (std::to_string((int) lroundf(d.lo)) + "°").c_str());
     lv_label_set_text(r.hi, std::isnan(d.hi) ? "--" : (std::to_string((int) lroundf(d.hi)) + "°").c_str());
 
@@ -262,11 +262,11 @@ inline void render_forecast(const std::string &text, ForecastRow *rows, int coun
         hl += "Low " + p[3] + "°";
       lv_label_set_text(today_hilo, hl.c_str());
     }
-    lv_obj_remove_flag(r.row, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_set_hidden(r.row, false);
     n++;
   }
   for (int i = n; i < count; i++)
-    lv_obj_add_flag(rows[i].row, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_set_hidden(rows[i].row, true);
   if (count > 0)
     place_now_marker(now_marker, rows[0].track, rows[0].fill, n > 0 ? now_temp : NAN);
   if (forecast_updated())
@@ -370,9 +370,9 @@ inline void agenda_tint(lv_obj_t *o, uint32_t color, lv_opa_t opa, bool opaque) 
 inline lv_obj_t *agenda_box(lv_obj_t *parent) {
   lv_obj_t *o = lv_obj_create(parent);
   lv_obj_remove_style_all(o);
-  lv_obj_remove_flag(o, LV_OBJ_FLAG_SCROLLABLE);
-  lv_obj_remove_flag(o, LV_OBJ_FLAG_CLICKABLE);
-  lv_obj_add_flag(o, LV_OBJ_FLAG_EVENT_BUBBLE);  // let swipes reach the scrolling list
+  lv_obj_set_scrollable(o, false);
+  lv_obj_set_clickable(o, false);
+  lv_obj_set_event_bubble(o, true);  // let swipes reach the scrolling list
   return o;
 }
 
@@ -432,7 +432,7 @@ inline void agenda_event(lv_obj_t *col, int day, int cal, const std::string &ran
   lv_obj_set_style_pad_right(box, 10, 0);
 
   lv_obj_t *bar = agenda_box(box);
-  lv_obj_add_flag(bar, LV_OBJ_FLAG_IGNORE_LAYOUT);
+  lv_obj_set_ignore_layout(bar, true);
   lv_obj_set_size(bar, 4, lv_pct(100));
   lv_obj_align(bar, LV_ALIGN_LEFT_MID, -10, 0);
   lv_obj_set_style_bg_color(bar, lv_color_hex(color), 0);
@@ -513,7 +513,7 @@ inline void render_agenda(lv_obj_t *list, const std::string &text, const AgendaF
     agenda_label(date, p[4], f.weekday, LV_OPA_60);
     if (day == 0) {  // today dot
       lv_obj_t *dot = agenda_box(date);
-      lv_obj_add_flag(dot, LV_OBJ_FLAG_IGNORE_LAYOUT);
+      lv_obj_set_ignore_layout(dot, true);
       lv_obj_set_size(dot, 8, 8);
       lv_obj_align(dot, LV_ALIGN_LEFT_MID, -2, 0);
       lv_obj_set_style_radius(dot, LV_RADIUS_CIRCLE, 0);
@@ -583,7 +583,7 @@ inline void render_agenda(lv_obj_t *list, const std::string &text, const AgendaF
 inline void clear_clickable(lv_obj_t *obj) {
   for (uint32_t i = 0; i < lv_obj_get_child_count(obj); i++) {
     lv_obj_t *c = lv_obj_get_child(obj, i);
-    lv_obj_remove_flag(c, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_set_clickable(c, false);
     clear_clickable(c);
   }
 }
@@ -595,10 +595,10 @@ inline void photo_crossfade(lv_obj_t *show, lv_obj_t *hide, uint32_t ms) {
   lv_anim_delete(show, nullptr);
   lv_anim_delete(hide, nullptr);
   lv_obj_move_to_index(show, 1);  // above the other photo, below everything else
-  lv_obj_remove_flag(show, LV_OBJ_FLAG_HIDDEN);
-  if (ms == 0 || lv_obj_has_flag(hide, LV_OBJ_FLAG_HIDDEN)) {  // nothing to fade from
+  lv_obj_set_hidden(show, false);
+  if (ms == 0 || lv_obj_is_hidden(hide)) {  // nothing to fade from
     lv_obj_set_style_opa(show, LV_OPA_COVER, 0);
-    lv_obj_add_flag(hide, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_set_hidden(hide, true);
     return;
   }
   lv_obj_set_style_opa(hide, LV_OPA_COVER, 0);
@@ -611,7 +611,7 @@ inline void photo_crossfade(lv_obj_t *show, lv_obj_t *hide, uint32_t ms) {
   lv_anim_set_exec_cb(&a, [](void *o, int32_t v) { lv_obj_set_style_opa((lv_obj_t *) o, (lv_opa_t) v, 0); });
   lv_anim_set_user_data(&a, hide);
   lv_anim_set_completed_cb(&a, [](lv_anim_t *a) {
-    lv_obj_add_flag((lv_obj_t *) lv_anim_get_user_data(a), LV_OBJ_FLAG_HIDDEN);
+    lv_obj_set_hidden((lv_obj_t *) lv_anim_get_user_data(a), true);
   });
   lv_anim_start(&a);
 }
@@ -672,7 +672,7 @@ inline void render_agenda_settings(lv_obj_t *list, HiddenCalendars *hidden, std:
   }
   for (size_t i = 0; i < cals.size(); i++) {
     lv_obj_t *row = agenda_box(list);
-    lv_obj_add_flag(row, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_set_clickable(row, true);
     lv_obj_set_size(row, lv_pct(100), 64);
     lv_obj_set_style_bg_color(row, lv_color_white(), 0);
     lv_obj_set_style_bg_opa(row, LV_OPA_10, 0);

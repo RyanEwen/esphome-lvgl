@@ -38,20 +38,20 @@ inline void set_half(lv_obj_t *half, const char *text) { lv_label_set_text(label
 inline void scale_cb(void *obj, int32_t v) {
   auto *flap = (lv_obj_t *) obj;
   if (v <= 0) {
-    lv_obj_add_flag(flap, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_set_hidden(flap, true);
     return;
   }
   lv_obj_set_style_transform_scale_y(flap, v, 0);
-  lv_obj_remove_flag(flap, LV_OBJ_FLAG_HIDDEN);
+  lv_obj_set_hidden(flap, false);
 }
 
-inline void upper_done(lv_anim_t *a) { lv_obj_add_flag((lv_obj_t *) a->var, LV_OBJ_FLAG_HIDDEN); }
+inline void upper_done(lv_anim_t *a) { lv_obj_set_hidden((lv_obj_t *) a->var, true); }
 
 inline void lower_done(lv_anim_t *a) {
   lv_obj_t *flap = (lv_obj_t *) a->var;
   lv_obj_t *bottom = lv_obj_get_child(lv_obj_get_parent(flap), 1);
   set_half(bottom, lv_label_get_text(label_of(flap)));
-  lv_obj_add_flag(flap, LV_OBJ_FLAG_HIDDEN);
+  lv_obj_set_hidden(flap, true);
 }
 
 // Shows `digit` -- one character, or "" for a blank card -- on `card`.
@@ -77,8 +77,8 @@ inline void set(lv_obj_t *card, const char *digit, bool animate) {
   set_half(top, digit);
   if (!animate) {
     set_half(bottom, digit);
-    lv_obj_add_flag(upper, LV_OBJ_FLAG_HIDDEN);
-    lv_obj_add_flag(lower, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_set_hidden(upper, true);
+    lv_obj_set_hidden(lower, true);
     return;
   }
 

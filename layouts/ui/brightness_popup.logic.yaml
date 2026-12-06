@@ -24,18 +24,18 @@ script:
           id(dimmer_entity) = entity;
           lv_label_set_text(id(dimmer_title), title.c_str());
           if (dimmable) {
-            lv_obj_remove_flag(id(dimmer_slider_row), LV_OBJ_FLAG_HIDDEN);
-            lv_obj_remove_flag(id(dimmer_value), LV_OBJ_FLAG_HIDDEN);
+            lv_obj_set_hidden(id(dimmer_slider_row), false);
+            lv_obj_set_hidden(id(dimmer_value), false);
           } else {
-            lv_obj_add_flag(id(dimmer_slider_row), LV_OBJ_FLAG_HIDDEN);
-            lv_obj_add_flag(id(dimmer_value), LV_OBJ_FLAG_HIDDEN);
+            lv_obj_set_hidden(id(dimmer_slider_row), true);
+            lv_obj_set_hidden(id(dimmer_value), true);
           }
           const int pct = std::isnan(brightness) || brightness <= 0
                               ? 100 : std::max(1, (int) lroundf(brightness * 100.0f / 255.0f));
           lv_slider_set_value(id(dimmer_slider), pct, LV_ANIM_OFF);
           lv_label_set_text(id(dimmer_value), (std::to_string(pct) + "%").c_str());
           id(dimmer_set_on).execute(!std::isnan(brightness) && brightness > 0);
-          lv_obj_remove_flag(id(dimmer_backdrop), LV_OBJ_FLAG_HIDDEN);
+          lv_obj_set_hidden(id(dimmer_backdrop), false);
           lv_obj_move_foreground(id(dimmer_backdrop));
 
   # Shows the light as on (yellow button) or off (grey) in the pop-up.

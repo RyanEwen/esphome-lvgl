@@ -35,8 +35,8 @@ esphome:
             lv_obj_set_style_bg_opa(back, LV_OPA_50, 0);
             lv_obj_set_style_border_width(back, 0, 0);
             lv_obj_set_style_radius(back, 0, 0);
-            lv_obj_remove_flag(back, LV_OBJ_FLAG_SCROLLABLE);
-            lv_obj_add_flag(back, LV_OBJ_FLAG_HIDDEN);
+            lv_obj_set_scrollable(back, false);
+            lv_obj_set_hidden(back, true);
             lv_obj_add_event_cb(back, [](lv_event_t *) { id(va_hide).execute(); }, LV_EVENT_CLICKED, nullptr);
 
             // the card: most of the screen, centred
@@ -48,8 +48,8 @@ esphome:
             lv_obj_set_style_radius(card, 20, 0);
             lv_obj_set_style_border_width(card, 0, 0);
             lv_obj_set_style_pad_all(card, 3 * ${gap}, 0);
-            lv_obj_remove_flag(card, LV_OBJ_FLAG_SCROLLABLE);
-            lv_obj_add_flag(card, LV_OBJ_FLAG_EVENT_BUBBLE);  // a tap on the card closes it too
+            lv_obj_set_scrollable(card, false);
+            lv_obj_set_event_bubble(card, true);  // a tap on the card closes it too
 
             // the big microphone, faint, behind the text
             lv_obj_t *icon = lv_label_create(card);
@@ -68,8 +68,8 @@ esphome:
             lv_obj_set_style_pad_row(col, 2 * ${gap}, 0);
             lv_obj_set_flex_flow(col, LV_FLEX_FLOW_COLUMN);
             lv_obj_set_flex_align(col, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
-            lv_obj_remove_flag(col, LV_OBJ_FLAG_CLICKABLE);
-            lv_obj_remove_flag(col, LV_OBJ_FLAG_SCROLLABLE);
+            lv_obj_set_clickable(col, false);
+            lv_obj_set_scrollable(col, false);
 
             lv_obj_t *status = lv_label_create(col);
             lv_obj_set_width(status, lv_pct(100));
@@ -109,12 +109,12 @@ script:
           if (!heard.empty())
             lv_label_set_text(id(va_heard), heard.c_str());
           if (lv_label_get_text(id(va_heard))[0] == '\0')
-            lv_obj_add_flag(id(va_heard), LV_OBJ_FLAG_HIDDEN);
+            lv_obj_set_hidden(id(va_heard), true);
           else
-            lv_obj_remove_flag(id(va_heard), LV_OBJ_FLAG_HIDDEN);
+            lv_obj_set_hidden(id(va_heard), false);
           lv_obj_set_style_text_color(id(va_icon), lv_color_hex(listening ? 0xFF5252 : 0x4FC3F7), 0);
           lv_obj_set_style_text_opa(id(va_icon), listening ? LV_OPA_40 : LV_OPA_20, 0);
-          lv_obj_remove_flag(id(va_backdrop), LV_OBJ_FLAG_HIDDEN);
+          lv_obj_set_hidden(id(va_backdrop), false);
           lv_obj_move_foreground(id(va_backdrop));
   - id: va_hide
     then:
@@ -122,7 +122,7 @@ script:
       - lambda: |-
           if (id(va_card) == nullptr)
             return;
-          lv_obj_add_flag(id(va_backdrop), LV_OBJ_FLAG_HIDDEN);
+          lv_obj_set_hidden(id(va_backdrop), true);
           lv_label_set_text(id(va_heard), "");
   - id: va_hide_later
     mode: restart

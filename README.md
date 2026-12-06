@@ -137,6 +137,14 @@ Run from the repo root with Python 3 and `esphome`:
 
 ## Changelog
 
+### 2026-12-06
+* [Breaking change] `common.yaml` now requires ESPHome 2026.11.0, the first release that
+  bundles LVGL 9.6.0. The lambdas and headers use LVGL 9.6's per-flag setters
+  (`lv_obj_set_hidden(obj, true)`, `lv_obj_is_hidden(obj)`) in place of
+  `lv_obj_add_flag` / `lv_obj_remove_flag` / `lv_obj_has_flag`, which 9.6 deprecates and
+  warns about on every build. If your own pages call the old functions they still work,
+  but switch them to stop the warnings.
+
 ### 2026-11-30
 * Faster panels. The P4 Guition draws LVGL into a 1/8-screen buffer in internal RAM
   (`buffer_size: 12%`) instead of a whole-screen one in PSRAM: full redraws ~3.7x faster.

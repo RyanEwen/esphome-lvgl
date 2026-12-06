@@ -223,7 +223,7 @@ lvgl:
             if (!${screensaver_photos} && id(ss_still) != nullptr) {
               lv_image_set_src(id(ss_photo_a), id(ss_still));
               lv_obj_set_style_opa(id(ss_photo_a), LV_OPA_COVER, 0);
-              lv_obj_remove_flag(id(ss_photo_a), LV_OBJ_FLAG_HIDDEN);
+              lv_obj_set_hidden(id(ss_photo_a), false);
             }
         - lambda: |-
             id(ss_agenda_render).execute();
@@ -242,8 +242,8 @@ lvgl:
         - lvgl.widget.show: [titlebar, navbar]
         # hand the photo buffers back (the Cameras page needs the memory)
         - lambda: |-
-            lv_obj_add_flag(id(ss_photo_a), LV_OBJ_FLAG_HIDDEN);
-            lv_obj_add_flag(id(ss_photo_b), LV_OBJ_FLAG_HIDDEN);
+            lv_obj_set_hidden(id(ss_photo_a), true);
+            lv_obj_set_hidden(id(ss_photo_b), true);
         - online_image.release: photo_a
         - online_image.release: photo_b
       on_press:
